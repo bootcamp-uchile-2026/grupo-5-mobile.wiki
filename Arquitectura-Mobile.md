@@ -146,7 +146,24 @@ La aplicación móvil opera con servicios externos y APIs dedicadas para la inge
 - **Mecanismo:** Descarga asíncrona no bloqueante de portadas de libros e ilustraciones a través de URLs remotas expuestas por la API.
 - **Optimización:** Gestión automática de caché en memoria RAM y disco local, reduciendo el consumo de ancho de banda y garantizando transiciones suaves mediante componentes `AsyncImage`.
 
-### 3. Persistencia de Preferencias y Caché Local
-- **Jetpack DataStore Preferences:** Manejo asíncrono y transaccional del estado de usuario (guardado de preferencia de tema claro/oscuro) sin bloquear el hilo principal.
-- **Room Database:** Motor local SQLite (`AppDatabase`) para sincronización offline, almacenamiento en caché de entidades `LibroEntity` y soporte para funcionamiento sin conexión (actualmente en Lista Deseados, Carrito y Ficha Producto).
+# Servicios de Datos
+
+La aplicación móvil implementa una estrategia híbrida de almacenamiento local orientada a garantizar la disponibilidad sin conexión, optimizar el rendimiento y persistir el estado de la configuración de usuario sin bloquear el hilo principal.
+
+### 1. Persistencia de Objetos y Caché Relacional (Room Database)
+- **Tecnología:** **Room Persistence Library** (`androidx.room`), capa de abstracción sobre SQLite.
+- **Base de Datos:** Implementada a través de `AppDatabase`.
+- **Entidades y DAO:** Utiliza `LibroEntity` para modelar el esquema relacional de los libros y `LibroDao` para exponer operaciones asíncronas seguras (CRUD) mediante corrutinas de Kotlin.
+- **Estrategia y Propósito:**
+  - Almacenar en caché el catálogo de libros y recomendaciones consultadas remotamente.
+  - Mitigar la latencia de red y permitir la visualización fluida de datos previamente cargados aun cuando el dispositivo pierda la conexión a internet.
+  - Servir como fuente de soporte para la lista de deseados y sincronización de datos offline.
+
+### 2. Almacenamiento de Preferencias Clave-Valor (Jetpack DataStore)
+- **Tecnología:** **Preferences DataStore** (`androidx.datastore.preferences`).
+- **Implementación:** Centralizada en `ThemePreferences` y consumida a través de `ThemeRepository`.
+- **Estrategia y Propósito:**
+  - Reemplazo moderno y seguro de `SharedPreferences`, operando bajo flujos reactivos basados en Kotlin `Flow`.
+  - Persistir configuraciones ligeras del usuario, específicamente la preferencia visual entre modo claro y modo oscuro.
+  - Asegurar consistencia transaccional y ejecución en hilos secundarios (I/O) al momento de guardar y recuperar configuraciones del sistema.
 
