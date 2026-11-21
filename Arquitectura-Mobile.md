@@ -127,39 +127,34 @@ El `NavHost` organiza las pantallas a través de grafos temáticos (`navigation(
 
 # Interoperabilidad
 
-La aplicación móvil opera con servicios externos y APIs dedicadas para la ingesta de datos, renderizado multimedia y persistencia en tiempo real:
+La aplicación móvil opera con servicios externos y SDKs especializados para la gestión de identidad, consumo de catálogo, geolocalización de entregas y renderizado multimedia en tiempo real:
 
-### 1. API REST Backend (Catálogo y Productos)
-- **Cliente:** Construido sobre **Retrofit 2** con convertidor **Gson** y motor de transporte **OkHttp 3**.
+### 1. API REST Backend (Autenticación, Catálogo y Direcciones)
+- **Cliente HTTP:** Construido sobre **Retrofit 2** con convertidor **Gson** y motor **OkHttp 3**, instanciado mediante inyección de dependencias con **Koin (`4.2.2`)**.
 - **Servidor:** Instancia backend desplegada en entorno cloud (AWS EC2): `http://3.131.220.134:3000/`.
-- **Inspección y Seguridad:** Se incorpora un `HttpLoggingInterceptor` a nivel `BODY` para trazabilidad de peticiones y respuestas en entorno de desarrollo.
-- **Tiempos de Espera:** Configurados con un `connectTimeout` y `readTimeout` de 30 segundos mediante corrutinas de Kotlin (`suspend fun`).
-- **Endpoint Principal:**
-  - `GET /libros?page={page}&limit={limit}`: Provee el catálogo paginado consumido por los carruseles del `HomeScreen` y el `CatalogoScreen`.
+- **Autenticación e Interceptores (`ApiClient`):**
+  - **`authInterceptor`:** Interceptor personalizado de OkHttp que recupera de forma reactiva el token JWT almacenado en `AuthPreferences` e inyecta automáticamente la cabecera `Authorization: Bearer <token>` en cada petición saliente.
+  - **`loggingInterceptor`:** Configurado a nivel `BODY` para auditoría y trazabilidad de tráfico HTTP durante el desarrollo.
+- **Tiempos de Espera:** Configurados con `connectTimeout` y `readTimeout` de 30 segundos bajo ejecución asíncrona con corrutinas (`suspend fun`).
+- **Endpoints Integrados (`LeeconnosApi`):**
+  - **Autenticación:**
+    - `POST /auth/login`: Autenticación de usuarios existentes y obtención de token de sesión.
+    - `POST /auth/registro`: Creación de nuevas cuentas de lectores.
+  - **Catálogo:**
+    - `GET /libros?page={page}&limit={limit}`: Obtención paginada de ejemplares para los carruseles de inicio y catálogo.
+  - **Direcciones de Despacho:**
+    - `GET /direcciones`: Recuperación de direcciones asociadas al perfil del usuario autenticado.
+    - `POST /direcciones`: Registro y validación de nuevas direcciones de entrega.
 
-### 2. Carga y Caché Multimedia (Coil)
+### 2. Google Maps Platform & Places API (Geolocalización y Direcciones)
+- **SDKs Integrados:** **Maps Compose (`9.0.1`)**, **Play Services Maps (`20.1.0`)**, **Play Services Location (`21.4.0`)** y **Places SDK (`6.0.2`)**.
+- **Seguridad de Credenciales:** Gestión segura de API Keys mediante el plugin **Secrets Gradle Plugin (`2.0.1`)**, evitando la exposición de llaves en el código fuente.
+- **Funcionalidad:**
+  - Autocompletado inteligente de calles y direcciones en tiempo real mediante `DropdownBusquedaDireccion`.
+  - Visualización interactiva de mapas y ubicación de entrega dentro del flujo de checkout (`AgregarDireccionScreen`), complementado con gestión de permisos en tiempo de ejecución vía **Accompanist Permissions (`0.34.0`)**.
+
+### 3. Carga y Caché Multimedia (Coil)
 - **Librería:** **Coil (Coroutine Image Loader)** para Jetpack Compose (`io.coil-kt:coil-compose`).
-- **Mecanismo:** Descarga asíncrona no bloqueante de portadas de libros e ilustraciones a través de URLs remotas expuestas por la API.
-- **Optimización:** Gestión automática de caché en memoria RAM y disco local, reduciendo el consumo de ancho de banda y garantizando transiciones suaves mediante componentes `AsyncImage`.
-
-# Servicios de Datos
-
-La aplicación móvil implementa una estrategia híbrida de almacenamiento local orientada a garantizar la disponibilidad sin conexión, optimizar el rendimiento y persistir el estado de la configuración de usuario sin bloquear el hilo principal.
-
-### 1. Persistencia de Objetos y Caché Relacional (Room Database)
-- **Tecnología:** **Room Persistence Library** (`androidx.room`), capa de abstracción sobre SQLite.
-- **Base de Datos:** Implementada a través de `AppDatabase`.
-- **Entidades y DAO:** Utiliza `LibroEntity` para modelar el esquema relacional de los libros y `LibroDao` para exponer operaciones asíncronas seguras (CRUD) mediante corrutinas de Kotlin.
-- **Estrategia y Propósito:**
-  - Almacenar en caché el catálogo de libros y recomendaciones consultadas remotamente.
-  - Mitigar la latencia de red y permitir la visualización fluida de datos previamente cargados aun cuando el dispositivo pierda la conexión a internet.
-  - Servir como fuente de soporte para la lista de deseados y sincronización de datos offline.
-
-### 2. Almacenamiento de Preferencias Clave-Valor (Jetpack DataStore)
-- **Tecnología:** **Preferences DataStore** (`androidx.datastore.preferences`).
-- **Implementación:** Centralizada en `ThemePreferences` y consumida a través de `ThemeRepository`.
-- **Estrategia y Propósito:**
-  - Reemplazo moderno y seguro de `SharedPreferences`, operando bajo flujos reactivos basados en Kotlin `Flow`.
-  - Persistir configuraciones ligeras del usuario, específicamente la preferencia visual entre modo claro y modo oscuro.
-  - Asegurar consistencia transaccional y ejecución en hilos secundarios (I/O) al momento de guardar y recuperar configuraciones del sistema.
+- **Mecanismo:** Descarga asíncrona no bloqueante de portadas de libros e ilustraciones a través de URLs remotas expuestas por el backend.
+- **Optimización:** Gestión automática de caché en dos niveles (memoria RAM y almacenamiento en disco), reduciendo el consumo de datos y garantizando transiciones fluidas mediante `AsyncImage`.
 
