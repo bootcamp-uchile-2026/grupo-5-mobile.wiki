@@ -102,6 +102,9 @@ Documento descriptivo de las principales funcionalidades e interacciones de usua
 
 ## Screenshot de la pantalla(s)
 <img width="250" alt="mapa" src="https://github.com/user-attachments/assets/f0b20b07-3e5e-49b9-bfa1-aa314806966b" />
+&nbsp;&nbsp;&nbsp;&nbsp; <img width="250" alt="prediccion_direccion" src="https://github.com/user-attachments/assets/a5e29ab4-feaa-40aa-9bef-1972a6489a37" />
+
+
 
 ### Descripción de interacción
 1. **Gestión de Permisos de Ubicación en Tiempo de Ejecución:** Al ingresar a la pantalla, la aplicación verifica y solicita los permisos de ubicación del dispositivo (`ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`) mediante **Accompanist Permissions**. Si el usuario concede el permiso, el mapa obtiene las coordenadas GPS actuales y centra la cámara automáticamente; si lo deniega, permite realizar la búsqueda manual sin bloquear el flujo.
