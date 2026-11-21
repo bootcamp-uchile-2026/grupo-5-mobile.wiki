@@ -9,6 +9,35 @@ A través de un prototipo interactivo desarrollado en Kotlin y Jetpack Compose b
 
 ### Changelog (Registro de cambios)
 
+[19-11-2026] - Resultado de Transacción, Gestión de Direcciones & Ajustes de Feedback
+- Evento: Implementación de la pantalla de resultado de transacción (`ResultadoTransaccionScreen`) y plantilla reutilizable (`PlantillaResultadoTransaccion`) para el cierre del flujo de pago.
+- Evento: Integración completa de gestión de direcciones de despacho (guardar y listar) conectando API (`DireccionDto`), persistencia local (`DireccionDao`, `DireccionEntity`), `DireccionRepository`, `MapeadorRegiones` y `CheckoutViewModel`.
+- Evento: Incorporación de ajustes visuales y funcionales tras revisión de feedback (tipografía, detalles en tarjetas de libro, `BannerComunidad`, `RecomendacionVideo` y estado en `MainViewModel`).
+- Commits: [`0ef3257`](https://github.com/bootcamp-uchile-2026/grupo-5-mobile/commit/0ef325783dffad930d2bafc95604493b1dedb154), [`44608e2`](https://github.com/bootcamp-uchile-2026/grupo-5-mobile/commit/44608e2bb91ad9fc0806f6f4497b153cbf4f7720), [`5076ed2`](https://github.com/bootcamp-uchile-2026/grupo-5-mobile/commit/5076ed2d7dccec8f4498e10373d6f3fe616acee5)
+
+[19-11-2026] - Flujo de Autenticación, Registro & Gestión de Sesión (HU-19)
+- Evento: Implementación de autenticación de usuarios (Login y Registro) mediante endpoints de red (`AuthRequestDto`, `AuthResponseDto`, `RegistroRequestDto`, `UsuarioDto`) y `AuthRepository`.
+- Evento: Persistencia segura de sesión y tokens mediante `AuthPreferences` con Jetpack DataStore.
+- Evento: Creación de `LoginViewModel` y componentes interactivos de acceso (`SelectorAutenticacion`, `BotonAccesoRedes`, `MensajeError`, visualización de contraseña) integrados en `LoginScreen`.
+- Commits: [`56fbcb2`](https://github.com/bootcamp-uchile-2026/grupo-5-mobile/commit/56fbcb2928a8bd512f28efb20f283caf6ffdc896)
+
+[18-11-2026] - Onboarding, Pantalla Login & Flujo de Ingreso de Dirección (HU-17, HU-18)
+- Evento: Implementación de pantallas de bienvenida (`BienvenidaScreen`) y acceso (`LoginScreen`) con identidad visual de marca (`logo.xml`, `nombre_app.xml`) y `BottomBarSecundario`.
+- Evento: Configuración de inyección de dependencias (`AppModule`, `LeeconnosApplication`) y creación de `CheckoutViewModel` para orquestar el flujo de compra.
+- Evento: Implementación de vistas y componentes para ingreso y selección de dirección de envío (`AgregarDireccionScreen`, `DropdownBusquedaDireccion`, `TarjetaOpcionesEntrega`).
+- Commits: [`4779503`](https://github.com/bootcamp-uchile-2026/grupo-5-mobile/commit/47795033be36bef8d221b4eaf4dd26a6c9870757), [`7426f9d`](https://github.com/bootcamp-uchile-2026/grupo-5-mobile/commit/7426f9d2309d91a5c06c1e6703b110dd7ccbd929)
+
+[16-11-2026] - Confirmación de Compra & Checkout Base (HU-16)
+- Evento: Implementación de la pantalla de confirmación de compra (`ConfirmacionCompraScreen`) junto con los flujos para agregar dirección (`AgregarDireccionScreen`) y métodos de pago (`AgregarTarjetaScreen`).
+- Evento: Creación de componentes de resumen de orden (`DetalleResumenCompra`, `DetalleSubtotalCompra`, `DetalleTotalCompra`, `CampoTextoCupon`) y diálogos modales de selección (`DialogoDirecciones`, `DialogoTarjeta`).
+- Evento: Estandarización de nomenclatura de pantallas principales (`ComunidadScreen`, `ListaDeseadosScreen`).
+- Commits: [`71e2d0e`](https://github.com/bootcamp-uchile-2026/grupo-5-mobile/commit/71e2d0e1d2a0f8575c5dd36e2e1af5d887119fd5)
+
+[04-11-2026] - Sección de Reseñas & Calificaciones en Ficha de Libro
+- Evento: Implementación de modelos de dominio (`Resena`, `AutorResena`) y actualización de esquema en Room (`AppDatabase`, `LibroEntity`) para soportar reseñas.
+- Evento: Creación de sección de valoraciones (`SeccionResenas`, `CarruselResenas`, `EncabezadoValoracionResena`, `EstrellasValoracion`) y características técnicas en `FichaLibroScreen`.
+- Commits: [`1aab2d8`](https://github.com/bootcamp-uchile-2026/grupo-5-mobile/commit/1aab2d8d975251c0a09aa07b5d304634bdb9d734)
+
 [16-10-2026] - Persistencia Local (Room & DataStore) + Notificaciones Snackbar
 - Evento: Implementación de base de datos local con Room (AppDatabase, LibroDao, LibroEntity) y mapeadores para la persistencia de libros y configuraciones.
 - Evento: Integración de ThemePreferences con DataStore para almacenar preferencias de usuario y tema de la app.
