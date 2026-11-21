@@ -32,6 +32,7 @@ Documento descriptivo de las principales funcionalidades e interacciones de usua
 3. **Desplegables Informativos:** El usuario puede expandir o contraer acordeones para leer la sinopsis completa, ficha técnica (páginas, encuadernación, idioma) y detalles de despacho.
 4. **Recomendación Audiovisual del Librero:** Cuenta con una sección multimedia dedicada donde se presenta la cápsula/video con la recomendación personalizada y el comentario editorial del librero asignado.
 5. **Barra de Compra Inferior (`BottomBarDetalleCompra`):** Muestra el precio final destacado y ofrece un botón de acción principal para agregar el libro al carrito de inmediato, disparando un mensaje de confirmación (`Snackbar`).
+6. **Reseñas de Lectores (SeccionResenas):** Permite revisar las calificaciones y comentarios de otros compradores verificados a través de un carrusel de reseñas.
 
 ---
 
@@ -61,3 +62,36 @@ Documento descriptivo de las principales funcionalidades e interacciones de usua
 1. **Gestión de Lecturas Pendientes:** Permite al lector guardar y organizar los títulos que le interesan para compras futuras o para compartirlos en listas de regalo.
 2. **Pase Rápido al Carrito:** Cada producto en la lista incluye un botón directo de "Añadir al Carrito", permitiendo transferir el ejemplar al flujo de compra sin necesidad de reabrir la ficha técnica.
 3. **Retirar de Deseados:** El usuario puede desmarcar el ícono de corazón para quitar el libro de su lista guardada, actualizando el contador global de la barra superior.
+
+---
+
+# Funcionalidad: Onboarding y Autenticación (Login / Registro)
+
+## Screenshot de la pantalla(s)
+<img width="250" alt="bienvenida" src="https://github.com/user-attachments/assets/eed18faa-ef90-48ea-bc33-01d38e95e7e2" />
+&nbsp;&nbsp;&nbsp;&nbsp;<img width="250" alt="iniciar_sesion" src="https://github.com/user-attachments/assets/5c23fbd0-9092-47ac-9621-1758bb9859e6" />
+&nbsp;&nbsp;&nbsp;&nbsp;<img width="250" alt="crear_cuenta" src="https://github.com/user-attachments/assets/2a1bc50e-5df6-4db6-94f7-2187ac0e5d26" />
+
+
+### Descripción de interacción
+1. **Pantalla de Bienvenida (`BienvenidaScreen`):** Si el usuario no cuenta con una sesión activa guardada localmente, la app inicia en una pantalla de bienvenida con la identidad visual de LeeConNos, ofreciendo accesos directos para **Iniciar Sesión** o **Crear una Cuenta**.
+2. **Formulario Unificado (`LoginScreen`):** Mediante un selector superior (`SelectorAutenticacion`), el usuario puede alternar de manera fluida entre la pestaña de **Ingreso** y la de **Registro** sin abandonar la vista.
+3. **Validación en Tiempo Real y Seguridad:** Los campos de texto cuentan con validación de formato, retroalimentación visual de errores (`MensajeError`) y un botón de visibilidad (ícono de ojo) para mostrar u ocultar la contraseña. Además, incluye botones de acceso rápido preparados para integración con redes sociales (Google y Facebook).
+4. **Persistencia de Sesión:** Al autenticarse exitosamente, el token JWT se almacena de forma segura mediante `AuthPreferences` (DataStore) y el sistema redirige automáticamente al `HomeScreen`, limpiando el historial previo de navegación para evitar regresar al formulario con el botón atrás.
+
+---
+
+# Funcionalidad: Confirmación de Compra y Checkout
+
+## Screenshot de la pantalla(s)
+<img width="250" alt="confirmar_compra" src="https://github.com/user-attachments/assets/c8b48ceb-cb78-4d8b-8d97-56e64485ecf4" />
+&nbsp;&nbsp;&nbsp;&nbsp;<img width="250" alt="prediccion_places" src="https://github.com/user-attachments/assets/e4f3bc1f-b8aa-4b4e-bc0a-2b906642c589" />
+&nbsp;&nbsp;&nbsp;&nbsp;<img width="250" alt="dialogo_tarjetas" src="https://github.com/user-attachments/assets/fb8729a7-55c6-41f0-b7ca-e8a9321f6bdb" />
+&nbsp;&nbsp;&nbsp;&nbsp;<img width="250" alt="permiso_ubicacion" src="https://github.com/user-attachments/assets/b16f55c5-3ed7-4962-9daa-236a1164b44c" />
+
+
+### Descripción de interacción
+1. **Resumen de Orden y Cupones (`ConfirmacionCompraScreen`):** Desde el carrito, el usuario accede al resumen final donde puede desplegar el listado de libros seleccionados, ingresar códigos de descuento en `CampoTextoCupon` y revisar el desglose actualizado de subtotal, ahorro y total a pagar.
+2. **Selección y Alta de Dirección de Despacho (`AgregarDireccionScreen`):** El usuario puede elegir una dirección guardada mediante un diálogo modal (`DialogoDirecciones`) o registrar una nueva. Al ingresar una dirección nueva, cuenta con autocompletado inteligente impulsado por **Google Places API** (`DropdownBusquedaDireccion`) y visualización en mapa interactivo para confirmar el punto exacto de entrega.
+3. **Configuración de Método de Pago (`AgregarTarjetaScreen`):** Permite seleccionar o vincular una tarjeta de crédito/débito mediante el modal `DialogoTarjeta` o el formulario dedicado de ingreso de medio de pago.
+4. **Comprobante y Resultado de Transacción (`ResultadoTransaccionScreen`):** Al presionar el botón de pago, la aplicación procesa la orden y despliega la pantalla de resultado (`PlantillaResultadoTransaccion`), confirmando el éxito de la transacción (o notificando en caso de error) y ofreciendo un botón directo para volver al inicio con el carrito reiniciado.
