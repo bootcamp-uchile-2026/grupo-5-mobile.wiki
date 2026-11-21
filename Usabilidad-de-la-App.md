@@ -96,3 +96,19 @@ Documento descriptivo de las principales funcionalidades e interacciones de usua
 3. **Configuración de Método de Pago (`AgregarTarjetaScreen`):** Permite seleccionar o vincular una tarjeta de crédito/débito mediante el modal `DialogoTarjeta` o el formulario dedicado de ingreso de medio de pago.
 4. **Comprobante y Resultado de Transacción (`ResultadoTransaccionScreen`):** Al presionar el botón de pago, la aplicación procesa la orden y despliega la pantalla de resultado (`PlantillaResultadoTransaccion`), confirmando el éxito de la transacción (o notificando en caso de error) y ofreciendo un botón directo para volver al inicio con el carrito reiniciado.
 
+---
+
+# Funcionalidad: Ingreso y Validación de Dirección (`AgregarDireccionScreen`)
+
+## Screenshot de la pantalla(s)
+<img width="250" alt="mapa" src="https://github.com/user-attachments/assets/f0b20b07-3e5e-49b9-bfa1-aa314806966b" />
+
+### Descripción de interacción
+1. **Gestión de Permisos de Ubicación en Tiempo de Ejecución:** Al ingresar a la pantalla, la aplicación verifica y solicita los permisos de ubicación del dispositivo (`ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`) mediante **Accompanist Permissions**. Si el usuario concede el permiso, el mapa obtiene las coordenadas GPS actuales y centra la cámara automáticamente; si lo deniega, permite realizar la búsqueda manual sin bloquear el flujo.
+2. **Autocompletado Inteligente con Google Places (`DropdownBusquedaDireccion`):** Al escribir en el campo de dirección, se consultan sugerencias predictivas en tiempo real mediante **Google Places API**, desplegando una lista interactiva de coincidencias exactas de calles, numeración y comunas.
+3. **Validación Estricta de Campos y Normalización Geográfica:**
+   - **Validación de Dirección:** El formulario verifica que la dirección no esté vacía y exige seleccionar una ubicación válida o con numeración verificada para evitar envíos incompletos.
+   - **Normalización de Regiones y Comunas (`MapeadorRegiones`):** Al seleccionar una sugerencia de Places, la aplicación extrae y valida automáticamente la región y comuna correspondientes, mapeándolas al formato esperado por el backend (`CrearDireccionRequestDto`).
+   - **Campos Complementarios:** Permite ingresar información adicional opcional o requerida de entrega (número de departamento, torre o indicaciones para el repartidor) validando longitud y caracteres permitidos.
+4. **Confirmación Visual en Mapa Interactivo (Maps Compose):** Una vez validada o seleccionada la dirección, el mapa interactivo actualiza el marcador (pin) en la ubicación geográfica exacta para que el usuario confirme visualmente el punto de despacho.
+5. **Persistencia Híbrida (API + Room):** Al confirmar el guardado, `CheckoutViewModel` envía la dirección al servidor (`POST /direcciones`) y la sincroniza en la base de datos local (`DireccionDao`), dejándola disponible de inmediato en el resumen de compra.
