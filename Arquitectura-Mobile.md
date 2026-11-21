@@ -12,57 +12,41 @@ La aplicación sigue el patrón de arquitectura recomendado por Google para Andr
 
 ```text
 cl.bootcamp.leeconnos/
-├── data/                               # Capa de Datos (Fuente de la verdad)
-│   ├── api/                            # Conectividad de red, cliente HTTP y contratos
-│   │   ├── ApiClient.kt                # Configuración singleton de OkHttp + Retrofit
-│   │   ├── LeeconnosApi.kt             # Interface con endpoints y llamadas suspendidas
-│   │   └── dto/                        # Data Transfer Objects (LibroDto, LibrosPaginadosDto, ApiErrorDto)
-│   ├── local/                          # Persistencia local en dispositivo
-│   │   ├── database/                   # Base de datos SQLite gestionada con Room
-│   │   │   ├── AppDatabase.kt          # Base de datos principal
-│   │   │   ├── LibroDao.kt             # Data Access Object para operaciones CRUD
-│   │   │   └── LibroEntity.kt          # Esquema y tabla de persistencia para libros
-│   │   └── datastore/                  # Almacenamiento clave-valor reactivo
-│   │       └── ThemePreferences.kt     # Preferencias de tema visual (claro / oscuro)
-│   ├── mapeadores/                     # Funciones de extensión para transformar DTOs/Entities a Modelos UI
-│   │   └── LibroMapeador.kt
-│   ├── modelos/                        # Modelos de dominio limpios consumidos por la UI
-│   │   └── Libro.kt
-│   └── repositorio/                    # Abstracción y mediación de fuentes (Red + Local)
-│       ├── LibroRepository.kt          # Sincronización API vs Base de datos Room
-│       └── ThemeRepository.kt          # Gestión reactiva de DataStore
-├── ui/                                 # Capa de Presentación (UI declarativa en Jetpack Compose)
-│   ├── components/                     # Componentes modulares y reutilizables
-│   │   ├── botones/                    # Botones de compra, flotantes y acciones rápidas
-│   │   ├── bottombar/                  # BottomBar principal y BottomBar contextual de compra
-│   │   ├── cards/                      # Tarjetas de libros, recomendaciones y badges
-│   │   ├── carruseles/                 # Listas horizontales dinámicas
-│   │   ├── desplegables/               # Menús expandibles y acordeones de detalle
-│   │   ├── detalles/                   # Bloques visuales de precio, autor, tags y video
-│   │   ├── imagenes/                   # Contenedores de portadas e imágenes asíncronas
-│   │   └── topbar/                     # Barras superiores por contexto de navegación
-│   ├── screens/                        # Vistas o pantallas completas de la app
-│   │   ├── CarritoScreen.kt
-│   │   ├── CatalogoScreen.kt
-│   │   ├── ComunidadScreen.kt
-│   │   ├── DescubreScreen.kt
-│   │   ├── FichaLibroScreen.kt
-│   │   ├── HomeScreen.kt
-│   │   ├── ListaDeseadosScreen.kt
-│   │   ├── MiCuentaScreen.kt
-│   │   └── screendata/                 # Definición de rutas, contratos e interfaces de pantalla
-│   │       ├── ScreenData.kt
-│   │       ├── ScreenRoutes.kt
-│   │       └── SecondaryRoutes.kt
-│   ├── theme/                          # Sistema de diseño (Material Design 3)
-│   │   ├── Color.kt                    # Paletas para temas claro y oscuro
-│   │   ├── Shapes.kt                   # Formas de contenedores y bordes redondeados
-│   │   ├── Theme.kt                    # LeeConNosTheme y wrapper global
-│   │   └── Type.kt                     # Tipografías personalizadas (Lexend y Bree Serif)
-│   └── MainActivity.kt                 # Punto de entrada y host del Scaffold principal
-└── viewmodel/                          # Capa de Estado y Lógica de Presentación
-    ├── HomeViewModel.kt                # Gestión de carruseles, catálogo y estados de carga
-    └── MainViewModel.kt                # Estado global compartido (carrito, deseados, tema, snackbars)
+├── data/                         # Capa de Datos (Fuente de la verdad)
+│   ├── api/                      # Conectividad de red, cliente HTTP y contratos
+│   │   └── dto/                  # Data Transfer Objects (Auth, Usuario, Libro, Direccion, Error)
+│   ├── local/                    # Persistencia local en dispositivo
+│   │   ├── database/             # Base de datos SQLite gestionada con Room (AppDatabase, DAOs, Entities)
+│   │   └── datastore/            # Almacenamiento clave-valor reactivo (ThemePreferences, AuthPreferences)
+│   ├── mapeadores/               # Funciones de extensión (DTO / Entity -> Modelos de Dominio)
+│   ├── modelos/                  # Modelos de dominio limpios consumidos por la UI (Libro, Direccion, Resena)
+│   └── repositorio/              # Abstracción y mediación de fuentes (Libro, Direccion, Auth, Theme)
+├── di/                           # Inyección de Dependencias (AppModule, proveedores de red y DB)
+├── ui/                           # Capa de Presentación (UI declarativa en Jetpack Compose)
+│   ├── components/               # Componentes modulares y reutilizables organizados por tipo
+│   │   ├── botones/              # Botones principales, secundarios y acciones rápidas
+│   │   ├── bottombar/            # BottomBar global, secundario y de detalle de compra
+│   │   ├── campostexto/          # Inputs de formulario, buscador y cupones
+│   │   ├── cards/                # Tarjetas de libros, recomendaciones, métodos de entrega y login
+│   │   ├── carruseles/           # Listas horizontales dinámicas (libros, categorías, reseñas)
+│   │   ├── desplegables/         # Acordeones y secciones expandibles de detalle
+│   │   ├── detalles/             # Bloques visuales de precios, valoraciones, entrega y video
+│   │   ├── dialogos/             # Ventanas modales de selección (direcciones, tarjetas, alertas)
+│   │   ├── dropdown/             # Selectores desplegables de búsqueda (ej. direcciones)
+│   │   ├── iconbuttons/          # Botones de ícono y acceso rápido (redes sociales, navegación)
+│   │   ├── imagenes/             # Contenedores de portadas e imágenes asíncronas
+│   │   ├── selectores/           # Controles de selección, checkboxes y tabs de autenticación
+│   │   └── topbar/               # Barras superiores contextuales por pantalla
+│   ├── screens/                  # Pantallas completas de la aplicación
+│   │   └── screendata/           # Definición de rutas, contratos e interfaces de navegación
+│   ├── theme/                    # Sistema de diseño Material 3 (Color, Shapes, Theme, Type)
+│   └── MainActivity.kt           # Punto de entrada y host del Scaffold principal
+├── utils/                        # Utilidades transversales y helpers (ej. MapeadorRegiones)
+└── viewmodel/                    # Capa de Estado y Lógica de Presentación
+    ├── CheckoutViewModel.kt      # Orquestación del flujo de compra, direcciones y transacciones
+    ├── HomeViewModel.kt          # Gestión de carruseles, catálogo y estados de carga
+    ├── LoginViewModel.kt         # Validación de formularios, login, registro y sesión
+    └── MainViewModel.kt          # Estado global compartido (carrito, deseados, tema, snackbars)
 ```
 
 ### Flujo Unidireccional de Datos (UDF)
@@ -87,13 +71,32 @@ La navegación está construida íntegramente con **Jetpack Compose Navigation**
 El `NavHost` organiza las pantallas a través de grafos temáticos (`navigation(startDestination, route)`):
 
 ```text
-[NavHost: LeeconnosApp] (startDestination: "graph_home")
+[NavHost: LeeconnosApp] (startDestination dinámico: "graph_login" | "graph_home")
+│
+├── graph_login (Flujo de Acceso y Onboarding)
+│   ├── SecondaryRoutes.BienvenidaScreen ("bienvenida") ──► BienvenidaScreen
+│   └── SecondaryRoutes.LoginScreen ("login/{tipoAuth}") ──► LoginScreen (args: "login" | "registro")
 │
 ├── graph_home
 │   └── ScreenRoutes.HOME ("inicio") ──► HomeScreen
 │
 ├── graph_catalogo
 │   └── ScreenRoutes.CATALOGO ("catalogo") ──► CatalogoScreen
+│
+├── graph_ficha_libro
+│   ├── SecondaryRoutes.FichaLibro ("ficha_libro") ──► FichaLibroScreen
+│   └── SecondaryRoutes.Resenas ("resenas")
+│
+├── graph_carrito
+│   └── SecondaryRoutes.Carrito ("carrito") ──► CarritoScreen
+│
+├── graph_checkout (Flujo de Compra y Pago)
+│   ├── SecondaryRoutes.ConfirmacionCompra ("confirmacion_compra") ──► ConfirmacionCompraScreen
+│   ├── SecondaryRoutes.AgregarDireccion ("agregar_direccion") ──► AgregarDireccionScreen
+│   ├── SecondaryRoutes.AgregarTarjeta ("agregar_tarjeta") ──► AgregarTarjetaScreen
+│   └── SecondaryRoutes.ResultadoTransaccion ("resultado_transaccion/{esExito}") ──► ResultadoTransaccionScreen
+│
+├── SecondaryRoutes.ListaDeseados ("lista_deseados") ──► ListaDeseadosScreen
 │
 ├── graph_descubre
 │   ├── ScreenRoutes.DESCUBRE ("descubre") ──► DescubreScreen
@@ -102,30 +105,23 @@ El `NavHost` organiza las pantallas a través de grafos temáticos (`navigation(
 ├── graph_comunidad
 │   └── ScreenRoutes.COMUNIDAD ("comunidad") ──► ComunidadScreen
 │
-├── graph_mi_cuenta
-│   ├── ScreenRoutes.MI_CUENTA ("mi_cuenta") ──► MiCuentaScreen
-│   ├── SecondaryRoutes.MiPerfil ("mi_perfil")
-│   ├── SecondaryRoutes.HistorialCompras ("historial_compras")
-│   ├── SecondaryRoutes.MiBiblioteca ("mi_biblioteca")
-│   ├── SecondaryRoutes.MisResenas ("mis_resenas")
-│   ├── SecondaryRoutes.MisConsultas ("mis_consultas")
-│   ├── SecondaryRoutes.Configuracion ("configuracion")
-│   └── SecondaryRoutes.Ayuda ("ayuda")
-│
-├── graph_carrito
-│   ├── SecondaryRoutes.Carrito ("carrito") ──► CarritoScreen
-│   └── SecondaryRoutes.ConfirmacionCompra ("confirmacion_compra")
-│
-├── SecondaryRoutes.ListaDeseados ("lista_deseados") ──► ListaDeseadosScreen
-│
-└── SecondaryRoutes.FichaLibro ("ficha_libro") ──► FichaLibroScreen
-    └── SecondaryRoutes.Resenas ("resenas")
+└── graph_mi_cuenta
+    ├── ScreenRoutes.MI_CUENTA ("mi_cuenta") ──► MiCuentaScreen
+    ├── SecondaryRoutes.MiPerfil ("mi_perfil")
+    ├── SecondaryRoutes.HistorialCompras ("historial_compras")
+    ├── SecondaryRoutes.MiBiblioteca ("mi_biblioteca")
+    ├── SecondaryRoutes.MisResenas ("mis_resenas")
+    ├── SecondaryRoutes.MisConsultas ("mis_consultas")
+    ├── SecondaryRoutes.Configuracion ("configuracion")
+    └── SecondaryRoutes.Ayuda ("ayuda")
 ```
 
-### Transiciones y Animaciones Direccionales
-El `NavHost` implementa transiciones espaciales animadas analizando el índice posicional relativo entre la ruta origen y la de destino:
-- **Navegación secuencial:** `slideIntoContainer` y `slideOutOfContainer` hacia la izquierda o derecha en 300 ms (`tween(300)`).
-- **Retroceso (Pop):** Transición suave deslizando hacia la derecha (`towards = Right`).
+### Transiciones, Paso de Parámetros y Gestion de Pila
+- **Argumentos Tipados:** Se utilizan rutas parametrizadas (navArgument) para contextualizar vistas reutilizables: login/{tipoAuth} alterna entre inicio de sesión y registro, mientras que resultado_transaccion/{esExito} renderiza el estado de éxito o fallo de pago.
+- **Limpieza de BackStack:** Limpieza de BackStack (popUpTo): Al completar el inicio de sesión o finalizar una compra exitosa hacia graph_home, se limpia la pila de navegación (inclusive = true, launchSingleTop) para evitar que el usuario regrese a formularios cerrados con el botón de retroceso.
+- **Animaciones Contextuales:** 
+- Entre pestañas del BottomBar: Transición suave de fundido (fadeIn / fadeOut en 300 ms).
+- Hacia pantallas secundarias o flujos anidados: Deslizamiento lateral (slideIntoContainer / slideOutOfContainer hacia la izquierda al avanzar, y hacia la derecha al hacer popBackStack).
 
 ---
 
